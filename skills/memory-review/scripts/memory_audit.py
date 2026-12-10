@@ -31,9 +31,14 @@ REVISION_RE = re.compile(r"^Последняя ревизия памяти: (\d{
 LINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
 INDEX_LINK_RE = re.compile(r"\]\(([^)\s]+\.md)\)")
 EMPTY_REF_RE = re.compile(r"(?:[Сс]м\.|[Сс]вязано(?: с)?|скилл)\s*:?\s*\.(?=\s|$)")
+# Признаки «живого» статуса, который устаревает молча. Общие слова —
+# для любой работы, остальные — для работы с кодом.
 STATUS_RE = re.compile(
-    r"(не смерж|не запуш|не выкач|в прод не|ждёт ревью|PR открыт|черновик|"
-    r"локальн\w* ветк|ветк\w* локальн|in progress|not merged|not pushed|draft)",
+    r"(в работе|ожида\w+ ответ|жд[её]т ответ|ждём|не отправ\w+|не подписан|"
+    r"на согласовани|на проверке|не оплачен|не сдан|пока не|ещё не|"
+    r"черновик|in progress|pending|waiting|not sent|draft|"
+    r"не смерж|не запуш|не выкач|ждёт ревью|PR открыт|"
+    r"локальн\w* ветк|ветк\w* локальн|not merged|not pushed)",
     re.I,
 )
 DATED_STATUS_RE = re.compile(r"Статус на \d{2}\.\d{2}\.\d{4}")
@@ -232,6 +237,7 @@ def fix(d, only):
                 done["emptyrefs"] += 1
                 s = s2
         if s != orig:
+            s = re.sub(r"[ \t]+(?=\n|$)", "", s)
             write(p, s)
     if "index" in only:
         ip = os.path.join(d, INDEX)
